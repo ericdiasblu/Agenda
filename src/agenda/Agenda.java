@@ -1,11 +1,12 @@
 package agenda;
 
 import formularios.CadastroContato;
+import formularios.Principal;
 
 public class Agenda {
 
     public static void main(String[] args) {
-        new CadastroContato().setVisible(true);
+        new Principal().setVisible(true);
     }
     
 }

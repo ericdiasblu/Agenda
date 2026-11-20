@@ -30,12 +30,12 @@ public class ContatoDao implements ICRUDcontato {
             
             stm.execute();
             
-            JOptionPane.showMessageDialog(null, "Contato cadastrado com sucesso");
+            return ct;
                     
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(null, ex.getMessage());
-        }
-        return null; 
+            return null; 
+        }  
     }
 
     @Override
