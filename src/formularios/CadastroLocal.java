@@ -79,7 +79,7 @@ public class CadastroLocal extends javax.swing.JFrame {
             }
         });
 
-        jLabel6.setText("endereco:");
+        jLabel6.setText("Endereço:");
 
         jTextFiledEndereco.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
