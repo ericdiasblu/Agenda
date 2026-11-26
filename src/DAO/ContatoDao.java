@@ -13,6 +13,8 @@ import javax.swing.JOptionPane;
 import utils.ConectaDB;
 import java.sql.SQLException;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
 
 public class ContatoDao implements ICRUDcontato {
     
@@ -50,11 +52,50 @@ public class ContatoDao implements ICRUDcontato {
 
     @Override
     public Contato consultar(int id) {
-        return null;
+       Contato ct = new Contato();
+        try {
+          String sql = "select * from tb_contatos where id = ?";
+          PreparedStatement stm = ConectaDB.getConexao().prepareStatement(sql); 
+          
+          stm.setInt(1, id);
+          ResultSet rs = stm.executeQuery();
+          
+          if (rs.next()) {  
+              ct.setId(rs.getInt("id"));
+              ct.setNome(rs.getString("nome"));
+              ct.setEmail(rs.getString("email"));
+              ct.setCelular(rs.getString("celular"));
+              
+              return ct; 
+          }        
+        } catch (SQLException e) {
+            
+            throw new RuntimeException(e.getMessage());         
+        }
+        
+        return null;  
     }
 
     @Override
     public List<Contato> consultar() {
-        return null;
+           List<Contato> contatos = new ArrayList<>();
+        try {
+          String sql = "select * from tb_contatos";
+          PreparedStatement stm = ConectaDB.getConexao().prepareStatement(sql); 
+          ResultSet rs = stm.executeQuery();
+          
+          while (rs.next()) {
+              Contato ct = new Contato();
+              ct.setId(rs.getInt("id"));
+              ct.setNome(rs.getString("nome"));
+              ct.setEmail(rs.getString("email"));
+              ct.setCelular(rs.getString("celular"));
+              contatos.add(ct);
+          }
+          
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage());
+        } 
+        return contatos;
     }   
 }

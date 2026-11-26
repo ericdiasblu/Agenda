@@ -6,7 +6,9 @@ package formularios;
 
 import DAO.ContatoDao;
 import agenda.entidades.Contato;
+import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -19,6 +21,25 @@ public class CadastroContato extends javax.swing.JFrame {
      */
     public CadastroContato() {
         initComponents();
+        preencherTabela();
+    }
+    
+    private void preencherTabela() {
+        DefaultTableModel modelo = (DefaultTableModel) jTableContato.getModel();
+        modelo.setNumRows(0);
+        
+        ContatoDao dao = new ContatoDao();
+        
+        List<Contato> lista = dao.consultar();
+        
+        for (Contato c : lista) {
+            modelo.addRow(new Object[] {
+               c.getId(),
+               c.getNome(),
+               c.getEmail(),   
+               c.getCelular()
+            });
+        }
     }
 
     /**
@@ -37,6 +58,10 @@ public class CadastroContato extends javax.swing.JFrame {
         jLabel4 = new javax.swing.JLabel();
         jTextFiledCelular = new javax.swing.JTextField();
         jButton1 = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTableContato = new javax.swing.JTable();
+        jButtonBuscar = new javax.swing.JButton();
+        jTextFieldBusca = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Cadastro de contato");
@@ -72,17 +97,51 @@ public class CadastroContato extends javax.swing.JFrame {
             }
         });
 
+        jTableContato.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "ID", "Nome", "e-mail", "celular"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(jTableContato);
+
+        jButtonBuscar.setText("🔎");
+        jButtonBuscar.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jButtonBuscar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonBuscarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
+                        .addComponent(jTextFieldBusca)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonBuscar))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 431, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(jButton1))
-                    .addGroup(layout.createSequentialGroup()
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING)
@@ -92,7 +151,7 @@ public class CadastroContato extends javax.swing.JFrame {
                             .addComponent(jTextFiledCelular, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jTextFiledEmail, javax.swing.GroupLayout.DEFAULT_SIZE, 387, Short.MAX_VALUE)
                             .addComponent(jTextFiledNome))))
-                .addContainerGap(11, Short.MAX_VALUE))
+                .addGap(11, 11, 11))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -111,7 +170,13 @@ public class CadastroContato extends javax.swing.JFrame {
                     .addComponent(jTextFiledCelular, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jButton1)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jTextFieldBusca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButtonBuscar))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
 
         pack();
@@ -148,15 +213,42 @@ public class CadastroContato extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(rootPane, "Contato cadastrado com sucesso.");
     }//GEN-LAST:event_jButton1ActionPerformed
 
+    private void jButtonBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonBuscarActionPerformed
+        if (jTextFieldBusca.getText().trim().isEmpty()) {
+            preencherTabela();
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) jTableContato.getModel();
+        modelo.setNumRows(0);
+       
+        Contato ct = new ContatoDao().consultar(Integer.parseInt(jTextFieldBusca.getText()));
+        
+        if (ct == null) {
+           JOptionPane.showMessageDialog(null, "Contato não encontrado.");
+        } else {
+        
+        modelo.addRow(new Object[] {
+            ct.getId(),
+            ct.getNome(),
+            ct.getEmail(),   
+            ct.getCelular()
+        }); 
+        }
+    }//GEN-LAST:event_jButtonBuscarActionPerformed
+
     /**
      * @param args the command line arguments
      */
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButtonBuscar;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTableContato;
+    private javax.swing.JTextField jTextFieldBusca;
     private javax.swing.JTextField jTextFiledCelular;
     private javax.swing.JTextField jTextFiledEmail;
     private javax.swing.JTextField jTextFiledNome;
