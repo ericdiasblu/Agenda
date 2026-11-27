@@ -42,12 +42,38 @@ public class ContatoDao implements ICRUDcontato {
 
     @Override
     public Contato alterar(Contato ct) {
-        return null;   
+        try {
+            String sql = "UPDATE tb_contatos SET nome = ?, email = ?, celular = ? WHERE id = ?";
+            
+            PreparedStatement stm = ConectaDB.getConexao().prepareStatement(sql);
+            
+            stm.setString(1, ct.getNome());
+            stm.setString(2, ct.getEmail());
+            stm.setString(3, ct.getCelular());
+            
+            stm.execute();
+            
+            return ct;
+                    
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, ex.getMessage());
+            return null; 
+        }  
     }
 
     @Override
     public void deletar(int id) {
-        
+        Contato ct = new Contato();
+        try {
+          String sql = "delete from tb_contatos where id = ?";
+          PreparedStatement stm = ConectaDB.getConexao().prepareStatement(sql); 
+          
+          stm.setInt(1, id);
+          ResultSet rs = stm.executeQuery();
+                    
+        } catch (SQLException e) {           
+            throw new RuntimeException(e.getMessage());         
+        }       
     }
 
     @Override
