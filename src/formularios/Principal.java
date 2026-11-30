@@ -30,6 +30,7 @@ public class Principal extends javax.swing.JFrame {
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenuContato = new javax.swing.JMenu();
         jMenuLocal = new javax.swing.JMenu();
+        jMenuCompromisso = new javax.swing.JMenu();
 
         jMenuItem1.setText("jMenuItem1");
 
@@ -41,11 +42,6 @@ public class Principal extends javax.swing.JFrame {
                 jMenuContatoMouseClicked(evt);
             }
         });
-        jMenuContato.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jMenuContatoActionPerformed(evt);
-            }
-        });
         jMenuBar1.add(jMenuContato);
 
         jMenuLocal.setText("Local");
@@ -54,12 +50,15 @@ public class Principal extends javax.swing.JFrame {
                 jMenuLocalMouseClicked(evt);
             }
         });
-        jMenuLocal.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jMenuLocalActionPerformed(evt);
+        jMenuBar1.add(jMenuLocal);
+
+        jMenuCompromisso.setText("Compromisso");
+        jMenuCompromisso.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jMenuCompromissoMouseClicked(evt);
             }
         });
-        jMenuBar1.add(jMenuLocal);
+        jMenuBar1.add(jMenuCompromisso);
 
         setJMenuBar(jMenuBar1);
 
@@ -77,14 +76,6 @@ public class Principal extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jMenuContatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuContatoActionPerformed
-        
-    }//GEN-LAST:event_jMenuContatoActionPerformed
-
-    private void jMenuLocalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuLocalActionPerformed
-        
-    }//GEN-LAST:event_jMenuLocalActionPerformed
-
     private void jMenuLocalMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenuLocalMouseClicked
         new CadastroLocal().setVisible(true);
     }//GEN-LAST:event_jMenuLocalMouseClicked
@@ -93,12 +84,17 @@ public class Principal extends javax.swing.JFrame {
         new CadastroContato().setVisible(true);
     }//GEN-LAST:event_jMenuContatoMouseClicked
 
+    private void jMenuCompromissoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenuCompromissoMouseClicked
+        new CadastroCompromisso().setVisible(true);
+    }//GEN-LAST:event_jMenuCompromissoMouseClicked
+
     /**
      * @param args the command line arguments
      */
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenu jMenuCompromisso;
     private javax.swing.JMenu jMenuContato;
     private javax.swing.JMenuItem jMenuItem1;
     private javax.swing.JMenu jMenuLocal;

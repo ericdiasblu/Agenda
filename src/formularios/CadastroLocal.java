@@ -4,17 +4,27 @@
  */
 package formularios;
 
+import DAO.LocalDao;
+import agenda.entidades.Local;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author eric_dias
  */
 public class CadastroLocal extends javax.swing.JFrame {
 
+    private final LocalDao dao = new LocalDao();
+    private int idEmEdicao;
+
     /**
      * Creates new form CadastroLocal
      */
     public CadastroLocal() {
         initComponents();
+        preencherTabela();
     }
 
     /**
@@ -37,32 +47,19 @@ public class CadastroLocal extends javax.swing.JFrame {
         jTextFiledNome = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
         jTextFiledEndereco = new javax.swing.JTextField();
+        jTextFieldBusca = new javax.swing.JTextField();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTableContato = new javax.swing.JTable();
+        jButtonDeletar = new javax.swing.JButton();
+        jButtonBuscar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jLabel2.setText("Nome do responsável:");
 
-        jTextFiledNomeResponsavel.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledNomeResponsavelActionPerformed(evt);
-            }
-        });
-
         jLabel3.setText("e-mail do responsável:");
 
-        jTextFiledEmailResponsavel.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledEmailResponsavelActionPerformed(evt);
-            }
-        });
-
         jLabel4.setText("celular do responsável:");
-
-        jTextFiledCelularResponsavel.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledCelularResponsavelActionPerformed(evt);
-            }
-        });
 
         jButton1.setText("Cadastrar");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
@@ -73,17 +70,50 @@ public class CadastroLocal extends javax.swing.JFrame {
 
         jLabel5.setText("Nome:");
 
-        jTextFiledNome.addActionListener(new java.awt.event.ActionListener() {
+        jLabel6.setText("Endereço:");
+
+        jTableContato.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "ID", "Nome", "Endereço", "Responsável", "E-mail", "Celular"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
+        jTableContato.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTableContatoMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(jTableContato);
+
+        jButtonDeletar.setText("Deletar");
+        jButtonDeletar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledNomeActionPerformed(evt);
+                jButtonDeletarActionPerformed(evt);
             }
         });
 
-        jLabel6.setText("Endereço:");
-
-        jTextFiledEndereco.addActionListener(new java.awt.event.ActionListener() {
+        jButtonBuscar.setText("🔎");
+        jButtonBuscar.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jButtonBuscar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledEnderecoActionPerformed(evt);
+                jButtonBuscarActionPerformed(evt);
             }
         });
 
@@ -91,28 +121,38 @@ public class CadastroLocal extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jTextFiledEndereco)
-                        .addComponent(jTextFiledNome, javax.swing.GroupLayout.PREFERRED_SIZE, 387, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jTextFiledCelularResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jTextFiledEmailResponsavel, javax.swing.GroupLayout.DEFAULT_SIZE, 387, Short.MAX_VALUE)
-                        .addComponent(jTextFiledNomeResponsavel)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jButton1)
                 .addGap(6, 6, 6))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jTextFiledEndereco)
+                                .addComponent(jTextFiledNome, javax.swing.GroupLayout.PREFERRED_SIZE, 387, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jTextFiledEmailResponsavel, javax.swing.GroupLayout.DEFAULT_SIZE, 387, Short.MAX_VALUE)
+                                .addComponent(jTextFiledNomeResponsavel)
+                                .addComponent(jTextFiledCelularResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jScrollPane1)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jTextFieldBusca)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonDeletar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -139,35 +179,180 @@ public class CadastroLocal extends javax.swing.JFrame {
                     .addComponent(jTextFiledCelularResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jButton1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(jTextFieldBusca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButtonDeletar, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButtonBuscar))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextFiledNomeResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledNomeResponsavelActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledNomeResponsavelActionPerformed
-
-    private void jTextFiledEmailResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledEmailResponsavelActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledEmailResponsavelActionPerformed
-
-    private void jTextFiledCelularResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledCelularResponsavelActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledCelularResponsavelActionPerformed
-
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-      
+        if (jTextFiledNome.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(rootPane, "O nome deve ser informado.");
+            return;
+        }
+
+        Local lc = new Local();
+        lc.setId(idEmEdicao);
+        lc.setNome(jTextFiledNome.getText().trim());
+        lc.setEndereco(jTextFiledEndereco.getText().trim());
+        lc.setNomeResponsavel(jTextFiledNomeResponsavel.getText().trim());
+        lc.setEmailResponsavel(jTextFiledEmailResponsavel.getText().trim());
+        lc.setCelularResponsavel(jTextFiledCelularResponsavel.getText().trim());
+
+        try {
+            if (idEmEdicao == 0) {
+                dao.inserir(lc);
+            } else {
+                int resposta = JOptionPane.showConfirmDialog(rootPane,
+                        "Salvar as alterações no local " + idEmEdicao + "?",
+                        "Confirmar alteração", JOptionPane.YES_NO_OPTION);
+                if (resposta != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                if (dao.alterar(lc) == null) {
+                    JOptionPane.showMessageDialog(rootPane, "Local não encontrado.");
+                    limparCampos();
+                    preencherTabela();
+                    return;
+                }
+            }
+
+            String acao = idEmEdicao == 0 ? "cadastrado" : "alterado";
+            limparCampos();
+            jTextFieldBusca.setText("");
+            JOptionPane.showMessageDialog(rootPane, "Local " + acao + " com sucesso.");
+            preencherTabela();
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    private void jTextFiledNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledNomeActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledNomeActionPerformed
+    private void jButtonBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonBuscarActionPerformed
+        String busca = jTextFieldBusca.getText().trim();
+        if (busca.isEmpty()) {
+            limparCampos();
+            preencherTabela();
+            return;
+        }
 
-    private void jTextFiledEnderecoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledEnderecoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledEnderecoActionPerformed
+        try {
+            Local lc = dao.consultar(lerId(busca));
+            limparCampos();
+            modeloTabela().setRowCount(0);
+            if (lc == null) {
+                JOptionPane.showMessageDialog(rootPane, "Local não encontrado.");
+                return;
+            }
+            adicionarLinha(lc);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
+    }//GEN-LAST:event_jButtonBuscarActionPerformed
+
+    private void jButtonDeletarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDeletarActionPerformed
+        try {
+            String busca = jTextFieldBusca.getText().trim();
+            int linha = jTableContato.getSelectedRow();
+            int id = busca.isEmpty() && linha >= 0
+                    ? (int) jTableContato.getValueAt(linha, 0) : lerId(busca);
+            int resposta = JOptionPane.showConfirmDialog(rootPane,
+                    "Deletar local " + id + "?", "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            dao.deletar(id);
+            limparCampos();
+            jTextFieldBusca.setText("");
+            JOptionPane.showMessageDialog(rootPane, "Local deletado com sucesso.");
+            preencherTabela();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
+    }//GEN-LAST:event_jButtonDeletarActionPerformed
+
+    private void jTableContatoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTableContatoMouseClicked
+        int linha = jTableContato.rowAtPoint(evt.getPoint());
+        if (evt.getClickCount() != 2 || linha < 0 || !javax.swing.SwingUtilities.isLeftMouseButton(evt)) {
+            return;
+        }
+
+        int id = (int) jTableContato.getValueAt(linha, 0);
+        try {
+            Local lc = dao.consultar(id);
+            if (lc == null) {
+                limparCampos();
+                JOptionPane.showMessageDialog(rootPane, "Local não encontrado.");
+                preencherTabela();
+                return;
+            }
+            jTextFiledNome.setText(lc.getNome());
+            jTextFiledEndereco.setText(lc.getEndereco());
+            jTextFiledNomeResponsavel.setText(lc.getNomeResponsavel());
+            jTextFiledEmailResponsavel.setText(lc.getEmailResponsavel());
+            jTextFiledCelularResponsavel.setText(lc.getCelularResponsavel());
+            idEmEdicao = id;
+            jTextFieldBusca.setText(Integer.toString(id));
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
+    }//GEN-LAST:event_jTableContatoMouseClicked
+
+    private int lerId(String texto) {
+        try {
+            int id = Integer.parseInt(texto);
+            if (id > 0) {
+                return id;
+            }
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Informe um ID válido.");
+        }
+        throw new IllegalArgumentException("Informe um ID válido.");
+    }
+
+    private void limparCampos() {
+        idEmEdicao = 0;
+        jTextFiledNome.setText("");
+        jTextFiledEndereco.setText("");
+        jTextFiledNomeResponsavel.setText("");
+        jTextFiledEmailResponsavel.setText("");
+        jTextFiledCelularResponsavel.setText("");
+    }
+
+    private void preencherTabela() {
+        try {
+            List<Local> registros = dao.consultar();
+            modeloTabela().setRowCount(0);
+            for (Local lc : registros) {
+                adicionarLinha(lc);
+            }
+        } catch (IllegalStateException ex) {
+            modeloTabela().setRowCount(0);
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
+    }
+
+    private DefaultTableModel modeloTabela() {
+        return (DefaultTableModel) jTableContato.getModel();
+    }
+
+    private void adicionarLinha(Local lc) {
+        modeloTabela().addRow(new Object[] {
+                lc.getId(),
+                lc.getNome(),
+                lc.getEndereco(),
+                lc.getNomeResponsavel(),
+                lc.getEmailResponsavel(),
+                lc.getCelularResponsavel()
+        });
+    }
 
     /**
      * @param args the command line arguments
@@ -175,11 +360,16 @@ public class CadastroLocal extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButtonBuscar;
+    private javax.swing.JButton jButtonDeletar;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTableContato;
+    private javax.swing.JTextField jTextFieldBusca;
     private javax.swing.JTextField jTextFiledCelularResponsavel;
     private javax.swing.JTextField jTextFiledEmailResponsavel;
     private javax.swing.JTextField jTextFiledEndereco;

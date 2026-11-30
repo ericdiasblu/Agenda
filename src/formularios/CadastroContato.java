@@ -16,30 +16,15 @@ import javax.swing.table.DefaultTableModel;
  */
 public class CadastroContato extends javax.swing.JFrame {
 
+    private final ContatoDao dao = new ContatoDao();
+    private int idEmEdicao;
+
     /**
      * Creates new form CadastroContato
      */
     public CadastroContato() {
         initComponents();
         preencherTabela();
-    }
-    
-    private void preencherTabela() {
-        DefaultTableModel modelo = (DefaultTableModel) jTableContato.getModel();
-        modelo.setNumRows(0);
-        
-        ContatoDao dao = new ContatoDao();
-        
-        List<Contato> lista = dao.consultar();
-        
-        for (Contato c : lista) {
-            modelo.addRow(new Object[] {
-               c.getId(),
-               c.getNome(),
-               c.getEmail(),   
-               c.getCelular()
-            });
-        }
     }
 
     /**
@@ -69,27 +54,9 @@ public class CadastroContato extends javax.swing.JFrame {
 
         jLabel2.setText("Nome:");
 
-        jTextFiledNome.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledNomeActionPerformed(evt);
-            }
-        });
-
-        jTextFiledEmail.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledEmailActionPerformed(evt);
-            }
-        });
-
         jLabel3.setText("e-mail:");
 
         jLabel4.setText("celular:");
-
-        jTextFiledCelular.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextFiledCelularActionPerformed(evt);
-            }
-        });
 
         jButtonCadastrar.setText("Cadastrar");
         jButtonCadastrar.addActionListener(new java.awt.event.ActionListener() {
@@ -115,6 +82,15 @@ public class CadastroContato extends javax.swing.JFrame {
 
             public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
+        jTableContato.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTableContatoMouseClicked(evt);
             }
         });
         jScrollPane1.setViewportView(jTableContato);
@@ -193,64 +169,159 @@ public class CadastroContato extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextFiledNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledNomeActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledNomeActionPerformed
-
-    private void jTextFiledEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledEmailActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledEmailActionPerformed
-
-    private void jTextFiledCelularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFiledCelularActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextFiledCelularActionPerformed
-
     private void jButtonCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonCadastrarActionPerformed
         if (jTextFiledNome.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(rootPane, "O nome deve ser informado.");
             return;
         }
-        
+
         Contato ct = new Contato();
-        
-        ct.setNome(jTextFiledNome.getText());
-        ct.setEmail(jTextFiledEmail.getText());
-        ct.setCelular(jTextFiledCelular.getText());
-        
-        ContatoDao dao = new ContatoDao();
-        
-        dao.inserir(ct);
-        
-        JOptionPane.showMessageDialog(rootPane, "Contato cadastrado com sucesso.");
+        ct.setId(idEmEdicao);
+        ct.setNome(jTextFiledNome.getText().trim());
+        ct.setEmail(jTextFiledEmail.getText().trim());
+        ct.setCelular(jTextFiledCelular.getText().trim());
+
+        try {
+            if (idEmEdicao == 0) {
+                dao.inserir(ct);
+            } else {
+                int resposta = JOptionPane.showConfirmDialog(rootPane,
+                        "Salvar as alterações no contato " + idEmEdicao + "?",
+                        "Confirmar alteração", JOptionPane.YES_NO_OPTION);
+                if (resposta != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                if (dao.alterar(ct) == null) {
+                    JOptionPane.showMessageDialog(rootPane, "Contato não encontrado.");
+                    limparCampos();
+                    preencherTabela();
+                    return;
+                }
+            }
+
+            String acao = idEmEdicao == 0 ? "cadastrado" : "alterado";
+            limparCampos();
+            jTextFieldBusca.setText("");
+            JOptionPane.showMessageDialog(rootPane, "Contato " + acao + " com sucesso.");
+            preencherTabela();
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
     }//GEN-LAST:event_jButtonCadastrarActionPerformed
 
     private void jButtonBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonBuscarActionPerformed
-        if (jTextFieldBusca.getText().trim().isEmpty()) {
+        String busca = jTextFieldBusca.getText().trim();
+        if (busca.isEmpty()) {
+            limparCampos();
             preencherTabela();
             return;
         }
-        DefaultTableModel modelo = (DefaultTableModel) jTableContato.getModel();
-        modelo.setNumRows(0);
-       
-        Contato ct = new ContatoDao().consultar(Integer.parseInt(jTextFieldBusca.getText()));
-        
-        if (ct == null) {
-           JOptionPane.showMessageDialog(null, "Contato não encontrado.");
-        } else {
-        
-        modelo.addRow(new Object[] {
-            ct.getId(),
-            ct.getNome(),
-            ct.getEmail(),   
-            ct.getCelular()
-        }); 
+
+        try {
+            Contato ct = dao.consultar(lerId(busca));
+            limparCampos();
+            modeloTabela().setRowCount(0);
+            if (ct == null) {
+                JOptionPane.showMessageDialog(rootPane, "Contato não encontrado.");
+                return;
+            }
+            adicionarLinha(ct);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
         }
     }//GEN-LAST:event_jButtonBuscarActionPerformed
 
     private void jButtonDeletarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDeletarActionPerformed
-        new ContatoDao().deletar(Integer.parseInt(jTextFieldBusca.getText()));
-        JOptionPane.showMessageDialog(rootPane, "Contato " + jTextFieldBusca.getText() + " deletado com sucesso.");
+        try {
+            String busca = jTextFieldBusca.getText().trim();
+            int linha = jTableContato.getSelectedRow();
+            int id = busca.isEmpty() && linha >= 0
+                    ? (int) jTableContato.getValueAt(linha, 0) : lerId(busca);
+            int resposta = JOptionPane.showConfirmDialog(rootPane,
+                    "Deletar contato " + id + "?", "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            dao.deletar(id);
+            limparCampos();
+            jTextFieldBusca.setText("");
+            JOptionPane.showMessageDialog(rootPane, "Contato deletado com sucesso.");
+            preencherTabela();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
     }//GEN-LAST:event_jButtonDeletarActionPerformed
+
+    private void jTableContatoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTableContatoMouseClicked
+        int linha = jTableContato.rowAtPoint(evt.getPoint());
+        if (evt.getClickCount() != 2 || linha < 0 || !javax.swing.SwingUtilities.isLeftMouseButton(evt)) {
+            return;
+        }
+
+        int id = (int) jTableContato.getValueAt(linha, 0);
+        try {
+            Contato ct = dao.consultar(id);
+            if (ct == null) {
+                limparCampos();
+                JOptionPane.showMessageDialog(rootPane, "Contato não encontrado.");
+                preencherTabela();
+                return;
+            }
+            jTextFiledNome.setText(ct.getNome());
+            jTextFiledEmail.setText(ct.getEmail());
+            jTextFiledCelular.setText(ct.getCelular());
+            idEmEdicao = id;
+            jTextFieldBusca.setText(Integer.toString(id));
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
+    }//GEN-LAST:event_jTableContatoMouseClicked
+
+    private int lerId(String texto) {
+        try {
+            int id = Integer.parseInt(texto);
+            if (id > 0) {
+                return id;
+            }
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Informe um ID válido.");
+        }
+        throw new IllegalArgumentException("Informe um ID válido.");
+    }
+
+    private void limparCampos() {
+        idEmEdicao = 0;
+        jTextFiledNome.setText("");
+        jTextFiledEmail.setText("");
+        jTextFiledCelular.setText("");
+    }
+
+    private void preencherTabela() {
+        try {
+            List<Contato> registros = dao.consultar();
+            modeloTabela().setRowCount(0);
+            for (Contato ct : registros) {
+                adicionarLinha(ct);
+            }
+        } catch (IllegalStateException ex) {
+            modeloTabela().setRowCount(0);
+            JOptionPane.showMessageDialog(rootPane, ex.getMessage());
+        }
+    }
+
+    private DefaultTableModel modeloTabela() {
+        return (DefaultTableModel) jTableContato.getModel();
+    }
+
+    private void adicionarLinha(Contato ct) {
+        modeloTabela().addRow(new Object[] {
+                ct.getId(),
+                ct.getNome(),
+                ct.getEmail(),
+                ct.getCelular()
+        });
+    }
 
     /**
      * @param args the command line arguments
