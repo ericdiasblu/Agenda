@@ -5,6 +5,7 @@
 package agenda.entidades;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 /**
  *
@@ -16,6 +17,7 @@ public class Compromisso {
     private Contato contato;
     private Local local;
     private LocalDate data;
+    private LocalTime hora;
     private String observacao;
 
     public int getId() {
@@ -48,6 +50,14 @@ public class Compromisso {
 
     public void setData(LocalDate data) {
         this.data = data;
+    }
+
+    public LocalTime getHora() {
+        return hora;
+    }
+
+    public void setHora(LocalTime hora) {
+        this.hora = hora;
     }
 
     public String getObservacao() {

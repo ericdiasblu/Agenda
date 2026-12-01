@@ -10,13 +10,18 @@ import DAO.LocalDao;
 import agenda.entidades.Compromisso;
 import agenda.entidades.Contato;
 import agenda.entidades.Local;
+import java.text.ParseException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
+import javax.swing.JFormattedTextField;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.MaskFormatter;
 
 /**
  *
@@ -26,6 +31,8 @@ public class CadastroCompromisso extends javax.swing.JFrame {
 
     private static final DateTimeFormatter FORMATO_DATA =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+    private static final DateTimeFormatter FORMATO_HORA =
+            DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
     private final CompromissoDao dao = new CompromissoDao();
     private int idEmEdicao;
@@ -37,8 +44,24 @@ public class CadastroCompromisso extends javax.swing.JFrame {
      */
     public CadastroCompromisso() {
         initComponents();
+        aplicarMascara(jTextFieldData, "##/##/####");
+        aplicarMascara(jTextFieldHora, "##:##");
+        EstiloCadastro.aplicar(jTextFieldBusca, jButton1, jButtonDeletar, jButtonBuscar,
+                jComboBox1, jComboBox2, jTextFieldData, jTextFieldHora, jTextFiledEmailResponsavel);
+        pack();
         carregarOpcoes();
         preencherTabela();
+    }
+
+    private void aplicarMascara(JFormattedTextField campo, String mascara) {
+        try {
+            MaskFormatter formato = new MaskFormatter(mascara);
+            formato.setPlaceholderCharacter('_');
+            campo.setFocusLostBehavior(JFormattedTextField.PERSIST);
+            campo.setFormatterFactory(new DefaultFormatterFactory(formato));
+        } catch (ParseException ex) {
+            throw new IllegalArgumentException("Máscara inválida: " + mascara, ex);
+        }
     }
 
     /**
@@ -53,7 +76,9 @@ public class CadastroCompromisso extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jTextFiledNomeResponsavel = new javax.swing.JTextField();
+        jTextFieldData = new javax.swing.JFormattedTextField();
+        jLabelHora = new javax.swing.JLabel();
+        jTextFieldHora = new javax.swing.JFormattedTextField();
         jLabel3 = new javax.swing.JLabel();
         jTextFiledEmailResponsavel = new javax.swing.JTextField();
         jButton1 = new javax.swing.JButton();
@@ -73,7 +98,12 @@ public class CadastroCompromisso extends javax.swing.JFrame {
 
         jLabel2.setText("Data:");
 
-        jTextFiledNomeResponsavel.setToolTipText("dd/MM/aaaa");
+        jTextFieldData.setToolTipText("dd/MM/aaaa");
+
+        jLabelHora.setLabelFor(jTextFieldHora);
+        jLabelHora.setText("Hora:");
+
+        jTextFieldHora.setToolTipText("HH:mm");
 
         jLabel3.setText("Observação:");
 
@@ -92,7 +122,7 @@ public class CadastroCompromisso extends javax.swing.JFrame {
         });
 
         jButtonBuscar.setText("🔎");
-        jButtonBuscar.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jButtonBuscar.setToolTipText("Buscar");
         jButtonBuscar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButtonBuscarActionPerformed(evt);
@@ -101,17 +131,20 @@ public class CadastroCompromisso extends javax.swing.JFrame {
 
         jTableContato.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Contato", "Local", "Data", "Observação"
+                "ID", "Contato", "Local", "Data", "Hora", "Observação"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -119,7 +152,7 @@ public class CadastroCompromisso extends javax.swing.JFrame {
             }
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return false;
+                return canEdit [columnIndex];
             }
         });
         jTableContato.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -141,6 +174,7 @@ public class CadastroCompromisso extends javax.swing.JFrame {
                             .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabelHora, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -150,7 +184,8 @@ public class CadastroCompromisso extends javax.swing.JFrame {
                                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                         .addComponent(jComboBox1, javax.swing.GroupLayout.Alignment.LEADING, 0, 209, Short.MAX_VALUE)
                                         .addComponent(jComboBox2, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                    .addComponent(jTextFiledNomeResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(jTextFieldData, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jTextFieldHora, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(0, 0, Short.MAX_VALUE))))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 513, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
@@ -178,21 +213,25 @@ public class CadastroCompromisso extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(jLabel2)
-                    .addComponent(jTextFiledNomeResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jTextFieldData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(jLabelHora)
+                    .addComponent(jTextFieldHora, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jTextFiledEmailResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 79, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jButton1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(15)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(jTextFieldBusca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButtonDeletar, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButtonBuscar))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jButtonBuscar)
+                    .addComponent(jButtonDeletar))
+                .addGap(9)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         pack();
@@ -205,9 +244,17 @@ public class CadastroCompromisso extends javax.swing.JFrame {
         }
         LocalDate data;
         try {
-            data = LocalDate.parse(jTextFiledNomeResponsavel.getText().trim(), FORMATO_DATA);
+            data = LocalDate.parse(jTextFieldData.getText().trim(), FORMATO_DATA);
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(rootPane, "Informe uma data válida no formato dd/MM/aaaa.");
+            return;
+        }
+
+        LocalTime hora;
+        try {
+            hora = LocalTime.parse(jTextFieldHora.getText().trim(), FORMATO_HORA);
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(rootPane, "Informe uma hora válida no formato HH:mm.");
             return;
         }
 
@@ -216,6 +263,7 @@ public class CadastroCompromisso extends javax.swing.JFrame {
         cm.setContato(contatos.get(jComboBox1.getSelectedIndex()));
         cm.setLocal(locais.get(jComboBox2.getSelectedIndex()));
         cm.setData(data);
+        cm.setHora(hora);
         cm.setObservacao(jTextFiledEmailResponsavel.getText().trim());
 
         try {
@@ -309,7 +357,8 @@ public class CadastroCompromisso extends javax.swing.JFrame {
             preencherOpcoes();
             jComboBox1.setSelectedItem(rotulo(cm.getContato().getId(), cm.getContato().getNome()));
             jComboBox2.setSelectedItem(rotulo(cm.getLocal().getId(), cm.getLocal().getNome()));
-            jTextFiledNomeResponsavel.setText(cm.getData().format(FORMATO_DATA));
+            jTextFieldData.setValue(cm.getData().format(FORMATO_DATA));
+            jTextFieldHora.setValue(cm.getHora() == null ? null : formatarHora(cm.getHora()));
             jTextFiledEmailResponsavel.setText(cm.getObservacao());
             idEmEdicao = id;
             jTextFieldBusca.setText(Integer.toString(id));
@@ -334,7 +383,8 @@ public class CadastroCompromisso extends javax.swing.JFrame {
         idEmEdicao = 0;
         jComboBox1.setSelectedIndex(-1);
         jComboBox2.setSelectedIndex(-1);
-        jTextFiledNomeResponsavel.setText("");
+        jTextFieldData.setValue(null);
+        jTextFieldHora.setValue(null);
         jTextFiledEmailResponsavel.setText("");
     }
 
@@ -361,8 +411,13 @@ public class CadastroCompromisso extends javax.swing.JFrame {
                 cm.getContato().getNome(),
                 cm.getLocal().getNome(),
                 cm.getData().format(FORMATO_DATA),
+                formatarHora(cm.getHora()),
                 cm.getObservacao()
         });
+    }
+
+    private String formatarHora(LocalTime hora) {
+        return hora == null ? "" : hora.format(FORMATO_HORA);
     }
 
     private void carregarOpcoes() {
@@ -439,12 +494,14 @@ public class CadastroCompromisso extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> jComboBox2;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabelHora;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTableContato;
     private javax.swing.JTextField jTextFieldBusca;
+    private javax.swing.JFormattedTextField jTextFieldHora;
     private javax.swing.JTextField jTextFiledEmailResponsavel;
-    private javax.swing.JTextField jTextFiledNomeResponsavel;
+    private javax.swing.JFormattedTextField jTextFieldData;
     // End of variables declaration//GEN-END:variables
 }

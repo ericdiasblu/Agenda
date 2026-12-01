@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import utils.ConectaDB;
@@ -21,7 +22,7 @@ import utils.ConectaDB;
 public class CompromissoDao implements ICRUDcompromisso {
 
     private static final String SELECT = """
-            SELECT cm.id, cm.contato_id, cm.local_id, cm.data, cm.observacao,
+            SELECT cm.id, cm.contato_id, cm.local_id, cm.data, cm.hora, cm.observacao,
                    ct.nome AS contato_nome, lc.nome AS local_nome
             FROM tb_compromissos cm
             JOIN tb_contatos ct ON ct.id = cm.contato_id
@@ -30,7 +31,7 @@ public class CompromissoDao implements ICRUDcompromisso {
 
     @Override
     public Compromisso inserir(Compromisso cm) {
-        String sql = "INSERT INTO tb_compromissos (contato_id, local_id, data, observacao) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO tb_compromissos (contato_id, local_id, data, hora, observacao) VALUES (?, ?, ?, ?, ?)";
         try (Connection conexao = ConectaDB.getConexao();
                 PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             preencherParametros(stm, cm);
@@ -48,11 +49,11 @@ public class CompromissoDao implements ICRUDcompromisso {
 
     @Override
     public Compromisso alterar(Compromisso cm) {
-        String sql = "UPDATE tb_compromissos SET contato_id = ?, local_id = ?, data = ?, observacao = ? WHERE id = ?";
+        String sql = "UPDATE tb_compromissos SET contato_id = ?, local_id = ?, data = ?, hora = ?, observacao = ? WHERE id = ?";
         try (Connection conexao = ConectaDB.getConexao();
                 PreparedStatement stm = conexao.prepareStatement(sql)) {
             preencherParametros(stm, cm);
-            stm.setInt(5, cm.getId());
+            stm.setInt(6, cm.getId());
             return stm.executeUpdate() > 0 ? cm : null;
         } catch (SQLException ex) {
             throw new IllegalStateException("Erro ao alterar compromisso. " + ex.getMessage(), ex);
@@ -105,7 +106,8 @@ public class CompromissoDao implements ICRUDcompromisso {
         stm.setInt(1, cm.getContato().getId());
         stm.setInt(2, cm.getLocal().getId());
         stm.setObject(3, cm.getData());
-        stm.setString(4, cm.getObservacao());
+        stm.setObject(4, cm.getHora());
+        stm.setString(5, cm.getObservacao());
     }
 
     private Compromisso lerRegistro(ResultSet rs) throws SQLException {
@@ -122,6 +124,7 @@ public class CompromissoDao implements ICRUDcompromisso {
         cm.setLocal(local);
 
         cm.setData(rs.getObject("data", LocalDate.class));
+        cm.setHora(rs.getObject("hora", LocalTime.class));
         cm.setObservacao(rs.getString("observacao"));
         return cm;
     }

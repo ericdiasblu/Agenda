@@ -3,6 +3,7 @@ CREATE TABLE tb_compromissos (
     contato_id INTEGER NOT NULL REFERENCES tb_contatos (id),
     local_id INTEGER NOT NULL REFERENCES tb_locais (id),
     data DATE NOT NULL,
+    hora TIME(0) WITHOUT TIME ZONE NOT NULL,
     observacao TEXT
 );
 
