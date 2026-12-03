@@ -1,10 +1,4 @@
-\set ON_ERROR_STOP on
-
 CREATE DATABASE db_agenda;
-
-\connect db_agenda
-
-BEGIN;
 
 CREATE TABLE tb_contatos (
     id SERIAL PRIMARY KEY,
@@ -34,4 +28,3 @@ CREATE TABLE tb_compromissos (
 CREATE INDEX idx_compromissos_contato ON tb_compromissos (contato_id);
 CREATE INDEX idx_compromissos_local ON tb_compromissos (local_id);
 
-COMMIT;
